@@ -27,13 +27,11 @@ public class RecommendationService {
 
         Map<String, Object> requestBody = new HashMap<>();
 
-        List<String> emptyList = new ArrayList<>();
-
         requestBody.put("userDateOfBirth", "1977-01-01");
         requestBody.put("userGender", "MALE");
-        requestBody.put("userViews", emptyList);
-        requestBody.put("userPurchases", emptyList);
-        requestBody.put("userReturns", emptyList);
+        requestBody.put("userViews", inventoryAccessService.getViewsByConsumerId(consumerId));
+        requestBody.put("userPurchases", inventoryAccessService.getPurchasesByConsumerId(consumerId));
+        requestBody.put("userReturns", inventoryAccessService.getReturnsByConsumerId(consumerId));
         requestBody.put("products", inventoryAccessService.getAllProducts());
 
         var idList = recommendationAccessService.getRecommendedProductIdsForCustomer(requestBody);
