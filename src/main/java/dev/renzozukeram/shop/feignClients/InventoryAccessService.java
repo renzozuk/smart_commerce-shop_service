@@ -14,6 +14,9 @@ public interface InventoryAccessService {
     @GetMapping("/product")
     List<Object> getAllProducts();
 
+    @GetMapping("/product/id_list")
+    List<Object> getProductsByIdList(@RequestParam List<String> idList);
+
     @GetMapping("/view")
     List<Object> getViewsByConsumerId(@RequestParam String consumerId);
 
