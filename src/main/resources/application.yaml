@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: shop
+  cloud:
+    loadbalancer:
+      ribbon:
+        enabled: false
+  config:
+    import: optional:configserver:http://localhost:8888
+  profiles:
+    active: dev
