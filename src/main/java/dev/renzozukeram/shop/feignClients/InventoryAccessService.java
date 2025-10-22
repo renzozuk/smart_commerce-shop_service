@@ -2,8 +2,7 @@ package dev.renzozukeram.shop.feignClients;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -22,6 +21,9 @@ public interface InventoryAccessService {
 
     @GetMapping("/purchase")
     List<Object> getPurchasesByConsumerId(@RequestParam String consumerId);
+
+    @PostMapping("/purchase")
+    Object createPurchase(@RequestBody Object purchasePostRequest, @RequestParam String consumerId);
 
     @GetMapping("/return")
     List<Object> getReturnsByConsumerId(@RequestParam String consumerId);
