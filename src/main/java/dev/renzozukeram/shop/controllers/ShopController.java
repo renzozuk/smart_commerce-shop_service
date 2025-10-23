@@ -15,7 +15,11 @@ public class ShopController {
 
     @PostMapping("/buy")
     public ResponseEntity<Object> buyProduct(@RequestBody Object purchasePostRequest, @RequestParam String consumerId) {
-        System.out.println(purchasePostRequest);
         return new ResponseEntity<>(shopService.buyProduct(purchasePostRequest, consumerId), HttpStatus.OK);
+    }
+
+    @PostMapping("/return")
+    public ResponseEntity<Object> returnProduct(@RequestBody Object returnPostRequest, @RequestParam String consumerId) {
+        return new ResponseEntity<>(shopService.returnProduct(returnPostRequest, consumerId), HttpStatus.OK);
     }
 }

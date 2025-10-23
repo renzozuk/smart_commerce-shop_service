@@ -17,4 +17,8 @@ public class ShopService {
     public Object buyProduct(Object purchasePostRequest, String consumerId) {
         return inventoryAccessService.createPurchase(purchasePostRequest, consumerId);
     }
+
+    public Object returnProduct(Object returnPostRequest, String consumerId) {
+        return inventoryAccessService.createReturn(returnPostRequest, consumerId);
+    }
 }

@@ -27,4 +27,7 @@ public interface InventoryAccessService {
 
     @GetMapping("/return")
     List<Object> getReturnsByConsumerId(@RequestParam String consumerId);
+
+    @PostMapping("/return")
+    Object createReturn(@RequestBody Object returnPostRequest, @RequestParam String consumerId);
 }
