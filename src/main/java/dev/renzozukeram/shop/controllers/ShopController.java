@@ -2,9 +2,8 @@ package dev.renzozukeram.shop.controllers;
 
 import dev.renzozukeram.shop.services.ShopService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequestMapping
@@ -14,12 +13,12 @@ public class ShopController {
     private ShopService shopService;
 
     @PostMapping("/buy")
-    public ResponseEntity<Object> buyProduct(@RequestBody Object purchasePostRequest, @RequestParam String consumerId) {
-        return new ResponseEntity<>(shopService.buyProduct(purchasePostRequest, consumerId), HttpStatus.OK);
+    public Mono<Object> buyProduct(@RequestBody Object purchasePostRequest) {
+        return shopService.buyProduct(purchasePostRequest);
     }
 
     @PostMapping("/return")
-    public ResponseEntity<Object> returnProduct(@RequestBody Object returnPostRequest, @RequestParam String consumerId) {
-        return new ResponseEntity<>(shopService.returnProduct(returnPostRequest, consumerId), HttpStatus.OK);
+    public Mono<Object> returnProduct(@RequestBody Object returnPostRequest) {
+        return shopService.returnProduct(returnPostRequest);
     }
 }

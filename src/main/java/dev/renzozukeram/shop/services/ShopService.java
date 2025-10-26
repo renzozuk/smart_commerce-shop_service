@@ -3,6 +3,7 @@ package dev.renzozukeram.shop.services;
 import dev.renzozukeram.shop.feignClients.InventoryAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
 @Service
 public class ShopService {
@@ -14,11 +15,11 @@ public class ShopService {
         this.inventoryAccessService = inventoryAccessService;
     }
 
-    public Object buyProduct(Object purchasePostRequest, String consumerId) {
-        return inventoryAccessService.createPurchase(purchasePostRequest, consumerId);
+    public Mono<Object> buyProduct(Object purchasePostRequest) {
+        return inventoryAccessService.createPurchase(purchasePostRequest);
     }
 
-    public Object returnProduct(Object returnPostRequest, String consumerId) {
-        return inventoryAccessService.createReturn(returnPostRequest, consumerId);
+    public Mono<Object> returnProduct(Object returnPostRequest) {
+        return inventoryAccessService.createReturn(returnPostRequest);
     }
 }

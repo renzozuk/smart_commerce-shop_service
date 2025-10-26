@@ -3,31 +3,34 @@ package dev.renzozukeram.shop.feignClients;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @FeignClient(name = "inventory")
 public interface InventoryAccessService {
 
     @GetMapping("/product")
-    List<Object> getAllProducts();
+    Flux<Object> getAllProducts();
 
     @GetMapping("/product/id_list")
-    List<Object> getProductsByIdList(@RequestParam List<String> idList);
+    Flux<Object> getProductsByIdList(@RequestParam List<UUID> idList);
 
     @GetMapping("/view")
-    List<Object> getViewsByConsumerId(@RequestParam String consumerId);
+    Flux<Object> getViewsByConsumerId(@RequestParam UUID consumerId);
 
     @GetMapping("/purchase")
-    List<Object> getPurchasesByConsumerId(@RequestParam String consumerId);
+    Flux<Object> getPurchasesByConsumerId(@RequestParam UUID consumerId);
 
     @PostMapping("/purchase")
-    Object createPurchase(@RequestBody Object purchasePostRequest, @RequestParam String consumerId);
+    Mono<Object> createPurchase(@RequestBody Object purchasePostRequest);
 
     @GetMapping("/return")
-    List<Object> getReturnsByConsumerId(@RequestParam String consumerId);
+    Flux<Object> getReturnsByConsumerId(@RequestParam UUID consumerId);
 
     @PostMapping("/return")
-    Object createReturn(@RequestBody Object returnPostRequest, @RequestParam String consumerId);
+    Mono<Object> createReturn(@RequestBody Object returnPostRequest);
 }

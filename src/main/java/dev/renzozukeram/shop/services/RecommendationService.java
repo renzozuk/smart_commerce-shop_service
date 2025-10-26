@@ -4,11 +4,14 @@ import dev.renzozukeram.shop.feignClients.InventoryAccessService;
 import dev.renzozukeram.shop.feignClients.RecommendationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class RecommendationService {
@@ -22,19 +25,31 @@ public class RecommendationService {
         this.recommendationAccessService = recommendationAccessService;
     }
 
-    public List<Object> recommendation(@RequestParam String consumerId) {
+    public Flux<Object> recommendation(UUID consumerId) {
 
-        Map<String, Object> requestBody = new HashMap<>();
+        Mono<List<Object>> viewsMono = inventoryAccessService.getViewsByConsumerId(consumerId).collectList();
+        Mono<List<Object>> purchasesMono = inventoryAccessService.getPurchasesByConsumerId(consumerId).collectList();
+        Mono<List<Object>> returnsMono = inventoryAccessService.getReturnsByConsumerId(consumerId).collectList();
+        Mono<List<Object>> productsMono = inventoryAccessService.getAllProducts().collectList();
 
-        requestBody.put("userDateOfBirth", "1977-01-01");
-        requestBody.put("userGender", "MALE");
-        requestBody.put("userViews", inventoryAccessService.getViewsByConsumerId(consumerId));
-        requestBody.put("userPurchases", inventoryAccessService.getPurchasesByConsumerId(consumerId));
-        requestBody.put("userReturns", inventoryAccessService.getReturnsByConsumerId(consumerId));
-        requestBody.put("products", inventoryAccessService.getAllProducts());
-
-        var idList = recommendationAccessService.getRecommendedProductIdsForCustomer(requestBody);
-
-        return inventoryAccessService.getProductsByIdList(idList.size() > 5 ? idList.subList(0, 5) : idList);
+        return Mono.zip(viewsMono, purchasesMono, returnsMono, productsMono)
+                .map(tuple -> {
+                    Map<String, Object> requestBody = new HashMap<>();
+                    requestBody.put("userDateOfBirth", "1977-01-01");
+                    requestBody.put("userGender", "MALE");
+                    requestBody.put("userViews", tuple.getT1());
+                    requestBody.put("userPurchases", tuple.getT2());
+                    requestBody.put("userReturns", tuple.getT3());
+                    requestBody.put("products", tuple.getT4());
+                    return requestBody;
+                })
+                .flatMap(body -> recommendationAccessService.getRecommendedProductIdsForCustomer(body).collectList())
+                .map(idList -> idList.stream()
+                        .limit(5)
+                        .collect(Collectors.toList()))
+                .map(stringIdList -> stringIdList.stream()
+                        .map(UUID::fromString)
+                        .collect(Collectors.toList()))
+                .flatMapMany(inventoryAccessService::getProductsByIdList);
     }
 }
