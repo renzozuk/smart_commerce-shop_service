@@ -43,6 +43,13 @@ public class InventoryAccessService {
                 .bodyToFlux(Object.class);
     }
 
+    public Mono<Object> getConsumerById(UUID id) {
+        return webClient.get()
+                .uri("/consumer/" + id)
+                .retrieve()
+                .bodyToMono(Object.class);
+    }
+
     public Flux<Object> getViewsByConsumerId(UUID consumerId) {
         return webClient.get()
                 .uri(uriBuilder -> uriBuilder

@@ -27,26 +27,26 @@ public class RecommendationService {
 
     public Flux<Object> recommendation(UUID consumerId) {
 
+        Mono<Object> consumerMono = inventoryAccessService.getConsumerById(consumerId);
         Mono<List<Object>> viewsMono = inventoryAccessService.getViewsByConsumerId(consumerId).collectList();
         Mono<List<Object>> purchasesMono = inventoryAccessService.getPurchasesByConsumerId(consumerId).collectList();
         Mono<List<Object>> returnsMono = inventoryAccessService.getReturnsByConsumerId(consumerId).collectList();
         Mono<List<Object>> productsMono = inventoryAccessService.getAllProducts().collectList();
 
-        return Mono.zip(viewsMono, purchasesMono, returnsMono, productsMono)
+        return Mono.zip(consumerMono, viewsMono, purchasesMono, returnsMono, productsMono)
                 .map(tuple -> {
                     Map<String, Object> requestBody = new HashMap<>();
-                    requestBody.put("userDateOfBirth", "1977-01-01");
-                    requestBody.put("userGender", "MALE");
-                    requestBody.put("userViews", tuple.getT1());
-                    requestBody.put("userPurchases", tuple.getT2());
-                    requestBody.put("userReturns", tuple.getT3());
-                    requestBody.put("products", tuple.getT4());
+                    requestBody.put("userInfo", tuple.getT1());
+                    requestBody.put("userViews", tuple.getT2());
+                    requestBody.put("userPurchases", tuple.getT3());
+                    requestBody.put("userReturns", tuple.getT4());
+                    requestBody.put("products", tuple.getT5());
                     return requestBody;
                 })
                 .flatMap(body -> recommendationAccessService.getRecommendedProductIdsForCustomer(body).collectList())
                 .map(uuidList -> uuidList.stream()
                         .limit(5)
                         .collect(Collectors.toList()))
-                .flatMapMany(u -> inventoryAccessService.getProductsByIdList(u));
+                .flatMapMany(inventoryAccessService::getProductsByIdList);
     }
 }
