@@ -34,6 +34,6 @@ public class RecommendationService {
 
         var idList = recommendationAccessService.getRecommendedProductIdsForCustomer(requestBody);
 
-        return inventoryAccessService.getProductsByIdList(idList.size() > 5 ? idList.subList(0, 5) : idList);
+        return inventoryAccessService.getProductsByIdList(idList.stream().limit(5).toList());
     }
 }
