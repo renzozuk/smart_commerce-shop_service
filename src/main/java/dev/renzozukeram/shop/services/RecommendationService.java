@@ -1,7 +1,7 @@
 package dev.renzozukeram.shop.services;
 
-import dev.renzozukeram.shop.feignClients.InventoryAccessService;
-import dev.renzozukeram.shop.feignClients.RecommendationAccessService;
+import dev.renzozukeram.shop.accesses.InventoryAccessService;
+import dev.renzozukeram.shop.accesses.RecommendationAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -44,12 +44,9 @@ public class RecommendationService {
                     return requestBody;
                 })
                 .flatMap(body -> recommendationAccessService.getRecommendedProductIdsForCustomer(body).collectList())
-                .map(idList -> idList.stream()
+                .map(uuidList -> uuidList.stream()
                         .limit(5)
                         .collect(Collectors.toList()))
-                .map(stringIdList -> stringIdList.stream()
-                        .map(UUID::fromString)
-                        .collect(Collectors.toList()))
-                .flatMapMany(inventoryAccessService::getProductsByIdList);
+                .flatMapMany(u -> inventoryAccessService.getProductsByIdList(u));
     }
 }

@@ -1,6 +1,6 @@
 package dev.renzozukeram.shop.services;
 
-import dev.renzozukeram.shop.feignClients.InventoryAccessService;
+import dev.renzozukeram.shop.accesses.InventoryAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
