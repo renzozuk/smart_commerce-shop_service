@@ -2,24 +2,20 @@ package dev.renzozukeram.shop.controllers;
 
 import dev.renzozukeram.shop.services.RecommendationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.graphql.data.method.annotation.Argument;
+import org.springframework.graphql.data.method.annotation.QueryMapping;
+import org.springframework.stereotype.Controller;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/recommendation")
+@Controller
 public class RecommendationController {
 
     @Autowired
     private RecommendationService recommendationService;
 
-    @GetMapping
-    public ResponseEntity<List<Object>> recommendation(@RequestParam String consumerId) {
-        return new ResponseEntity<>(recommendationService.recommendation(consumerId), HttpStatus.OK);
+    @QueryMapping
+    public List<Object> recommendation(@Argument String consumerId) {
+        return recommendationService.recommendation(consumerId);
     }
 }

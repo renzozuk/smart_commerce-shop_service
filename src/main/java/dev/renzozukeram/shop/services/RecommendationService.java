@@ -30,6 +30,6 @@ public class RecommendationService {
 
         var recommendedProductsIds = recommendationClient.getRecommendedProductIdsForCustomer(new RecommendationClient.PromptInput(userInfo, userViews, userPurchases, userReturns, products));
 
-        return inventoryClient.getAllProductsByIdList(recommendedProductsIds);
+        return inventoryClient.getAllProductsByIdList(recommendedProductsIds).stream().limit(5).toList();
     }
 }
