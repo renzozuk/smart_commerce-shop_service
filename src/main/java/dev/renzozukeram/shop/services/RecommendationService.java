@@ -1,39 +1,35 @@
 package dev.renzozukeram.shop.services;
 
-import dev.renzozukeram.shop.feignClients.InventoryAccessService;
-import dev.renzozukeram.shop.feignClients.RecommendationAccessService;
+import dev.renzozukeram.shop.clients.InventoryClient;
+import dev.renzozukeram.shop.clients.RecommendationClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class RecommendationService {
 
-    private final InventoryAccessService inventoryAccessService;
-    private final RecommendationAccessService recommendationAccessService;
+    private final InventoryClient inventoryClient;
+    private final RecommendationClient recommendationClient;
 
     @Autowired
-    public RecommendationService(InventoryAccessService inventoryAccessService, RecommendationAccessService recommendationAccessService) {
-        this.inventoryAccessService = inventoryAccessService;
-        this.recommendationAccessService = recommendationAccessService;
+    public RecommendationService(InventoryClient inventoryClient, RecommendationClient recommendationClient) {
+        this.inventoryClient = inventoryClient;
+        this.recommendationClient = recommendationClient;
     }
 
     public List<Object> recommendation(@RequestParam String consumerId) {
 
-        Map<String, Object> requestBody = new HashMap<>();
+        var userInfo = inventoryClient.getConsumerById(consumerId);
+        var userViews = inventoryClient.getViewsByConsumerId(consumerId);
+        var userPurchases = inventoryClient.getPurchasesByConsumerId(consumerId);
+        var userReturns = inventoryClient.getReturnsByConsumerId(consumerId);
+        var products = inventoryClient.getAllProducts();
 
-        requestBody.put("userInfo", inventoryAccessService.getConsumerById(consumerId));
-        requestBody.put("userViews", inventoryAccessService.getViewsByConsumerId(consumerId));
-        requestBody.put("userPurchases", inventoryAccessService.getPurchasesByConsumerId(consumerId));
-        requestBody.put("userReturns", inventoryAccessService.getReturnsByConsumerId(consumerId));
-        requestBody.put("products", inventoryAccessService.getAllProducts());
+        var recommendedProductsIds = recommendationClient.getRecommendedProductIdsForCustomer(new RecommendationClient.PromptInput(userInfo, userViews, userPurchases, userReturns, products));
 
-        var idList = recommendationAccessService.getRecommendedProductIdsForCustomer(requestBody);
-
-        return inventoryAccessService.getProductsByIdList(idList.stream().limit(5).toList());
+        return inventoryClient.getAllProductsByIdList(recommendedProductsIds);
     }
 }

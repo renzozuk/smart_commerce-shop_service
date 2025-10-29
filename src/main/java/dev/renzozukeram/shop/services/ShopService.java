@@ -1,24 +1,24 @@
 package dev.renzozukeram.shop.services;
 
-import dev.renzozukeram.shop.feignClients.InventoryAccessService;
+import dev.renzozukeram.shop.clients.InventoryClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ShopService {
 
-    private final InventoryAccessService inventoryAccessService;
+    private final InventoryClient inventoryClient;
 
     @Autowired
-    public ShopService(InventoryAccessService inventoryAccessService) {
-        this.inventoryAccessService = inventoryAccessService;
+    public ShopService(InventoryClient inventoryClient) {
+        this.inventoryClient = inventoryClient;
     }
 
-    public Object buyProduct(Object purchasePostRequest, String consumerId) {
-        return inventoryAccessService.createPurchase(purchasePostRequest, consumerId);
-    }
-
-    public Object returnProduct(Object returnPostRequest, String consumerId) {
-        return inventoryAccessService.createReturn(returnPostRequest, consumerId);
-    }
+//    public Object buyProduct(Object purchasePostRequest, String consumerId) {
+//        return inventoryAccessService.createPurchase(purchasePostRequest, consumerId);
+//    }
+//
+//    public Object returnProduct(Object returnPostRequest, String consumerId) {
+//        return inventoryAccessService.createReturn(returnPostRequest, consumerId);
+//    }
 }
