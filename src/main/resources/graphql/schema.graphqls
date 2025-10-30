@@ -1,0 +1,10 @@
+type Product {
+    id: ID!
+    name: String
+    description: String
+    price: Float
+}
+
+type Query {
+    recommendation(consumerId: ID!): [Product]
+}
