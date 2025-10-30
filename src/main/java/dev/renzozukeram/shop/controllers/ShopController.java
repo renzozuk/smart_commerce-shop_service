@@ -2,10 +2,9 @@ package dev.renzozukeram.shop.controllers;
 
 import dev.renzozukeram.shop.services.ShopService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Controller;
 
-@RestController
-@RequestMapping
+@Controller
 public class ShopController {
 
     @Autowired
