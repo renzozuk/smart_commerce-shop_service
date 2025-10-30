@@ -4,6 +4,8 @@ import dev.renzozukeram.shop.feignClients.InventoryAccessService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ShopService {
 
@@ -12,6 +14,10 @@ public class ShopService {
     @Autowired
     public ShopService(InventoryAccessService inventoryAccessService) {
         this.inventoryAccessService = inventoryAccessService;
+    }
+
+    public List<Object> getAllProducts() {
+        return inventoryAccessService.getAllProducts();
     }
 
     public Object buyProduct(Object purchasePostRequest, String consumerId) {
