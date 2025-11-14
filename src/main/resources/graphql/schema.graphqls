@@ -7,4 +7,5 @@ type Product {
 
 type Query {
     recommendation(consumerId: ID!): [Product]
+    getProducts: [Product]
 }
